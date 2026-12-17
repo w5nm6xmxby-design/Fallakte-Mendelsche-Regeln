@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2e2823">
+<title>Fallakten</title>
+<style>
+:root {
+  --bg: #eef5f4; --panel: #ffffff; --ink: #1d2b2a; --ink2: #4c5b5a; --teal: #147A76; --teal2: #2AA7A3; --tealdk: #0f5e5b;
+  --tealh: #d9eeec; --gelb: #E5E235; --gold: #e0bd45; --zell: #fff6d6; --linie: #c5d3d1; --warn: #8a4b00;
+  --warnh: #fff0d6; --fehl: #E08A00; --symbol: #1f3f3d;
+  --schrift: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--schrift);
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
+}
+body { overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; background: none; border: 0; padding: 0; }
+#app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; height: 100dvh; }
+
+header {
+  display: flex; align-items: center; gap: 14px; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top));
+  background: linear-gradient(100deg, #0f6b67 0%, #147A76 38%, #2AA7A3 100%); color: #fff;
+  box-shadow: 0 3px 0 #c9e3a1, 0 5px 14px rgba(15, 60, 58, .18); position: relative; z-index: 3;
+}
+.titel { font-weight: 700; font-size: 21px; white-space: nowrap; }
+.titel small { font-weight: 400; opacity: .85; font-size: 15px; margin-left: 8px; }
+.wort { display: flex; gap: 5px; margin-left: auto; align-items: center; }
+.wort span { width: 34px; height: 40px; border-radius: 8px; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.55);
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 21px; }
+.wort span.da { background: var(--gelb); color: #263205; border-color: #fff; }
+.wort span.bonus { border-style: dashed; }
+.wort span.erst { margin-left: 8px; }
+.hknopf { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,.75); font-size: 16px; color: #fff; white-space: nowrap; }
+@media (max-width: 820px) { .titel small { display: none; } .wort span { width: 28px; height: 36px; font-size: 18px; } }
+
+main { min-height: 0; display: flex; flex-direction: column; }
+nav {
+  display: flex; align-items: center; gap: 10px; padding: 8px 14px; padding-bottom: max(8px, env(safe-area-inset-bottom));
+  background: #fff; border-top: 2px solid var(--linie);
+}
+.schritte { display: flex; gap: 6px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+.schritte button { min-height: 44px; font-size: 15px; padding: 0 12px; border-radius: 999px; background: #f0f5f4; color: var(--ink2); border: 2px solid transparent; }
+.schritte button.jetzt { background: var(--gelb); color: #263205; font-weight: 700; }
+.schritte button.fertig { border-color: var(--teal2); color: var(--tealdk); }
+.schritte button:disabled { opacity: .45; cursor: default; }
+.navtext { margin: 0 auto; color: var(--ink2); font-size: 16px; }
+
+.btn {
+  min-height: 52px; padding: 0 20px; font-size: 18px; font-weight: 600; border-radius: 14px;
+  border: 2px solid var(--teal); background: #fff; color: var(--teal); box-shadow: 0 2px 0 rgba(20,122,118,.22);
+}
+.btn.haupt { background: linear-gradient(180deg, #1b8b86, #147A76); color: #fff; box-shadow: 0 2px 0 #0d5552; }
+.btn.klein { min-height: 44px; font-size: 16px; padding: 0 14px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+
+/* Stammbaum */
+#baum { flex: none; display: flex; flex-direction: column; background:
+  radial-gradient(rgba(20,122,118,.07) 1.2px, transparent 1.7px) 0 0 / 24px 24px, linear-gradient(180deg, #f6fbfa, #e8f2f0);
+  border-bottom: 2px solid var(--linie); }
+.baumkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 14px 0; font-size: 15px; color: var(--ink2); }
+.baumkopf b { color: var(--ink); font-size: 17px; }
+.legende { display: inline-flex; align-items: center; gap: 6px; }
+.legende svg { width: 18px; height: 18px; }
+.baumflaeche { height: min(var(--hv), var(--hb)); width: 100%; display: flex; justify-content: center; padding: 2px 8px 6px; }
+:root { --hv: 40vh; }
+@media (orientation: landscape) { :root { --hv: 37vh; } }
+.baumflaeche svg { height: 100%; width: 100%; touch-action: manipulation; }
+.p { cursor: pointer; }
+.p .treffer { fill: transparent; }
+.nr { font-size: 19px; font-weight: 600; fill: var(--ink); text-anchor: middle; font-family: var(--schrift); }
+.animtext { font-size: 25px; font-weight: 800; text-anchor: middle; font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+.animhinweis { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.animhinweis p { margin: 0; flex: 1 1 220px; }
+.genlabel { font-size: 20px; font-weight: 700; fill: var(--ink2); font-family: Georgia, serif; }
+
+/* Arbeitsbereich */
+#arbeit { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px 18px; }
+.karte.flach { padding: 10px 12px; gap: 8px; }
+.spalten { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (orientation: landscape) and (min-width: 900px) { .spalten { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); } }
+.karte { background: var(--panel); border: 2px solid var(--linie); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.15; }
+h2 { margin: 0; font-size: 21px; line-height: 1.25; }
+p { margin: 0; font-size: 18px; line-height: 1.45; hyphens: auto; -webkit-hyphens: auto; }
+.klein { font-size: 15px; color: var(--ink2); }
+.auftrag { font-size: 18px; line-height: 1.45; }
+.auftrag b { color: var(--tealdk); }
+.fb { border-radius: 12px; padding: 10px 14px; font-size: 17px; line-height: 1.4; }
+.fb.gut { background: var(--tealh); border: 2px solid var(--teal); }
+.fb.noch { background: var(--warnh); border: 2px solid #d99a3d; color: #4a2a00; }
+.fb.info { background: #f3f7f7; border: 2px solid var(--linie); }
+.tipp { background: #f3f7f7; border-left: 6px solid var(--teal2); border-radius: 8px; padding: 9px 13px; font-size: 17px; line-height: 1.4; }
+.tipp b { color: var(--teal); }
+.aktionen { display: flex; flex-wrap: wrap; gap: 10px; }
+.infokasten { background: linear-gradient(180deg, #fffbe8, var(--zell)); border: 2px solid var(--gold); border-radius: 12px; padding: 10px 14px; font-size: 17px; line-height: 1.4; }
+
+/* Hypothesen */
+.hliste { display: flex; flex-direction: column; gap: 6px; }
+.hrow { display: flex; align-items: center; gap: 8px; padding: 3px 6px 3px 12px; border-radius: 12px; border: 2px solid var(--linie); background: #fff; cursor: pointer; min-height: 52px; }
+.hrow.aktiv { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,167,163,.25); }
+.hrow.geloest { background: var(--tealh); }
+.hname { flex: 1; font-size: 17px; font-weight: 600; min-width: 0; }
+.hname small { display: block; font-weight: 400; font-size: 14px; color: var(--tealdk); }
+.seg { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--linie); background: #fff; font-size: 16px; color: var(--ink); white-space: nowrap; }
+.seg.an { border-color: var(--teal); background: var(--teal); color: #fff; font-weight: 600; }
+.seg:disabled { cursor: default; }
+.hrow.geloest .seg:not(.an) { opacity: .35; }
+.segreihe { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Genotypen und Quadrat */
+.grow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 2px solid var(--linie); background: #fff; }
+.grow .gname { width: 92px; font-weight: 700; font-size: 18px; }
+.grow.falsch { border-color: #d99a3d; background: var(--warnh); }
+.grow.richtig { border-color: var(--teal); background: var(--tealh); }
+.quadrat { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; max-width: 420px; }
+.quadrat .ecke { font-size: 13px; color: var(--ink2); display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; }
+.qk { min-height: 54px; border-radius: 12px; font-size: 24px; font-weight: 700; border: 2px dashed var(--teal2); background: #f4fbfa; color: var(--tealdk); }
+.qk.kopf { background: var(--zell); border: 2px solid var(--gold); color: #5b4400; }
+.qk.falsch { border: 3px solid var(--fehl); background: var(--warnh); }
+.qk.leer { color: #9aabaa; font-size: 15px; font-weight: 500; }
+.prow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.prow .pname { width: 118px; font-weight: 600; font-size: 16px; line-height: 1.2; }
+.prow.falsch .pname { color: var(--warn); }
+.prow .seg { min-width: 58px; padding: 0 6px; }
+
+/* Übersicht */
+.start { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 18px 28px; }
+.startinner { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { background: #fff; border: 2px solid var(--linie); border-radius: 999px; padding: 6px 14px 6px 6px; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; }
+.chips i { font-style: normal; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.faelle { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.fall { text-align: left; background: #fff; border: 2px solid var(--linie); border-radius: 14px; padding: 14px; min-height: 150px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 0 rgba(20,122,118,.12); }
+.fall .fnr { font-size: 14px; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+.fall .ftitel { font-size: 20px; font-weight: 700; }
+.fall .fstatus { margin-top: auto; font-size: 15px; color: var(--ink2); }
+.fall.geloest { border-color: var(--teal); background: var(--tealh); }
+.fall.bonus { border-style: dashed; }
+.fall .buchst { font-size: 26px; font-weight: 800; color: var(--tealdk); }
+.marke { align-self: flex-start; font-size: 13px; font-weight: 700; background: var(--gelb); color: #263205; border-radius: 6px; padding: 2px 8px; }
+
+/* Ergebnis */
+table.erg { border-collapse: collapse; width: 100%; font-size: 16px; }
+table.erg td, table.erg th { border-bottom: 1px solid var(--linie); padding: 7px 6px; text-align: left; vertical-align: top; line-height: 1.35; }
+table.erg th { color: var(--tealdk); font-weight: 700; white-space: nowrap; }
+.grossbuchstabe { font-size: 64px; font-weight: 800; color: var(--tealdk); line-height: 1; }
+
+/* Dialog */
+#dlg { position: fixed; inset: 0; background: rgba(20, 40, 38, .45); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+#dlg[hidden] { display: none; }
+#dlgbox { background: #fff; border-radius: 16px; padding: 20px 22px; max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+table.regeln { border-collapse: collapse; width: 100%; font-size: 16px; }
+table.regeln td, table.regeln th { border: 1px solid var(--linie); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.35; }
+table.regeln th { background: var(--tealh); }
+/* ===== Ermittlerakte (Design vom 17.12.2026) ===== */
+:root {
+  --bg: #e6dfd0; --panel: #fffdf6; --ink: #2a2620; --ink2: #625a4d; --teal: #2c4a63; --teal2: #5a83a3; --tealdk: #1d3346;
+  --tealh: #e4edf2; --gold: #c99a3a; --zell: #f7edd3; --linie: #d8ccb4; --symbol: #2a2620;
+  --manila: #ecd9a8; --manila2: #e2c98c; --stempel: #b3261e; --leder: #2e2823;
+  --tw: "American Typewriter", "Courier New", Courier, monospace;
+}
+html, body { background: var(--bg); }
+#app { background:
+  radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.55), transparent 60%),
+  repeating-linear-gradient(90deg, rgba(120,96,60,.035) 0 2px, transparent 2px 9px), var(--bg); }
+header { background: linear-gradient(180deg, #3a322b, var(--leder)); box-shadow: 0 3px 0 var(--manila2), 0 6px 16px rgba(30,20,10,.3); }
+.titel { font-family: var(--tw); letter-spacing: .02em; }
+.wort span { border-radius: 4px; background: rgba(255,255,255,.08); border-color: rgba(236,217,168,.6); font-family: var(--tw); }
+.wort span.da { background: var(--manila); color: var(--stempel); border-color: #fff; animation: einwurf .5s ease-out; }
+.hknopf { border-color: rgba(236,217,168,.8); }
+.rang { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 999px; background: rgba(236,217,168,.14);
+  border: 1.5px solid rgba(236,217,168,.5); font-size: 15px; white-space: nowrap; }
+.rang svg { width: 28px; height: 28px; flex: none; }
+.rang b { font-weight: 700; }
+@media (max-width: 900px) { .rang .rname { display: none; } }
+
+nav { background: var(--panel); border-top: 2px solid var(--linie); }
+.schritte button { background: #f2ece0; }
+.schritte button.jetzt { background: var(--manila); color: var(--ink); }
+.schritte button.fertig { border-color: var(--teal2); color: var(--tealdk); }
+.btn { border-color: var(--teal); color: var(--teal); border-radius: 10px; box-shadow: 0 2px 0 rgba(44,74,99,.25); }
+.btn.haupt { background: linear-gradient(180deg, #3a5e7c, #2c4a63); color: #fff; box-shadow: 0 3px 0 #1a2e3f; }
+
+.karte { background: var(--panel); border-color: var(--linie); border-radius: 6px; box-shadow: 0 2px 0 rgba(90,70,40,.08), 0 6px 14px rgba(90,70,40,.08); }
+h1, h2 { font-family: var(--tw); font-weight: 700; letter-spacing: .01em; }
+.fb.gut { background: #e9f1e4; border-color: #5d8a4a; }
+.tipp { background: #fbf6e8; border-left-color: var(--gold); }
+.tipp b { color: #7a5a14; }
+.infokasten { background: linear-gradient(180deg, #fffaf0, var(--zell)); border-color: var(--gold); }
+#baum { background:
+  radial-gradient(rgba(90,70,40,.08) 1.2px, transparent 1.7px) 0 0 / 24px 24px, linear-gradient(180deg, #fffdf6, #f4eddc);
+  border-bottom: 2px solid var(--linie); }
+.baumkopf b { font-family: var(--tw); }
+.hrow { border-radius: 8px; position: relative; }
+.hrow.aktiv { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(90,131,163,.25); }
+.hrow.geloest { background: #f3f7ee; border-color: #9cb98d; }
+.seg.an { border-color: var(--teal); background: var(--teal); }
+.stempelchen { font-family: var(--tw); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--stempel);
+  border: 2px solid var(--stempel); border-radius: 4px; padding: 0 5px; transform: rotate(-6deg); opacity: .85; white-space: nowrap; }
+.hrow.frisch { animation: aufleuchten 1s ease-out; }
+.hrow.frisch .stempelchen { animation: stempeln .45s cubic-bezier(.2,1.6,.4,1); }
+.grow.richtig { border-color: #5d8a4a; background: #e9f1e4; }
+.qk { border-color: var(--teal2); background: #f4f7f9; color: var(--tealdk); }
+
+/* Fortschritt je Fall */
+.pips { display: inline-flex; gap: 4px; align-items: center; }
+.pips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #b6a786; background: transparent; }
+.pips i.an { background: #5d8a4a; border-color: #5d8a4a; }
+.fortschritt { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); }
+.leiste { height: 8px; border-radius: 99px; background: rgba(90,70,40,.15); overflow: hidden; }
+.leiste span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5d8a4a, #86b06f); transition: width .6s ease; }
+
+/* Übersicht als Aktenschrank */
+.start h1 { font-size: 32px; }
+.chips span { background: var(--panel); }
+.chips i { background: var(--leder); color: var(--manila); }
+.faelle { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px 16px; padding-top: 14px; }
+.fall { position: relative; background: linear-gradient(180deg, var(--manila), var(--manila2)); border: 0; border-radius: 0 8px 8px 8px;
+  box-shadow: 0 3px 0 rgba(120,90,40,.25), 0 8px 18px rgba(90,70,40,.18); min-height: 170px; transition: transform .15s ease; }
+.fall::before { content: ""; position: absolute; left: 0; top: -14px; width: 46%; height: 16px; background: var(--manila);
+  border-radius: 8px 8px 0 0; }
+.fall:nth-child(odd) { transform: rotate(-.6deg); }
+.fall:nth-child(even) { transform: rotate(.5deg); }
+.fall:active { transform: scale(.98); }
+.fall .fnr { font-family: var(--tw); color: #6b5530; }
+.fall .ftitel { font-family: var(--tw); font-size: 21px; }
+.fall .klein { color: #6b5530; }
+.fall .fstatus { color: #4e4128; }
+.fall.bonus { border: 2px dashed #b08f4f; }
+.fall.geloest { background: linear-gradient(180deg, #e6dcc2, #d9cba6); border-color: transparent; }
+.fall .buchst { color: var(--stempel); font-family: var(--tw); }
+.fall .gstempel { position: absolute; right: 10px; top: 34px; font-family: var(--tw); font-size: 24px; font-weight: 700; letter-spacing: .12em;
+  color: var(--stempel); border: 3px solid var(--stempel); border-radius: 6px; padding: 2px 10px; transform: rotate(-14deg); opacity: .82;
+  mix-blend-mode: multiply; }
+.marke { background: var(--leder); color: var(--manila); border-radius: 3px; font-family: var(--tw); }
+
+/* Rangkarte */
+.rangkarte { display: flex; align-items: center; gap: 16px; background: var(--panel); border: 2px solid var(--linie); border-radius: 8px;
+  padding: 12px 16px; box-shadow: 0 6px 14px rgba(90,70,40,.08); }
+.rangkarte svg { width: 64px; height: 64px; flex: none; }
+.rangkarte .rtext { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rangkarte .rtitel { font-family: var(--tw); font-size: 22px; font-weight: 700; }
+.sterne { color: var(--gold); font-size: 20px; letter-spacing: 2px; }
+.sterne .aus { color: #d5c9b0; }
+
+/* Ergebnis */
+.grossbuchstabe { color: var(--stempel); font-family: var(--tw); animation: stempeln .5s cubic-bezier(.2,1.6,.4,1); }
+#dlgbox { border-radius: 8px; background: var(--panel); }
+table.regeln th { background: var(--zell); }
+
+/* Hinweis bei neuem Rang */
+#toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 14px;
+  background: var(--leder); color: #fff; border: 2px solid var(--manila); border-radius: 12px; padding: 12px 20px 12px 12px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35); animation: toastein .5s cubic-bezier(.2,1.4,.4,1), toastaus .5s ease-in 3.6s forwards; }
+#toast svg { width: 52px; height: 52px; }
+#toast small { display: block; color: var(--manila); font-size: 14px; }
+#toast b { font-family: var(--tw); font-size: 21px; }
+
+@keyframes stempeln { 0% { transform: scale(2.2) rotate(-14deg); opacity: 0; } 100% { opacity: .85; } }
+@keyframes aufleuchten { 0% { box-shadow: 0 0 0 0 rgba(93,138,74,.6); } 100% { box-shadow: 0 0 0 14px rgba(93,138,74,0); } }
+@keyframes einwurf { 0% { transform: translateY(-30px) scale(1.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes toastein { from { transform: translate(-50%, -40px); opacity: 0; } }
+@keyframes toastaus { to { transform: translate(-50%, -40px); opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="titel">Fallakten<small id="untertitel"></small></div>
+    <div class="rang" id="rang"></div>
+    <div class="wort" id="wort" aria-label="Lösungswort"></div>
+    <button class="hknopf" data-act="regeln">Ausschlussregeln</button>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="dlg" hidden><div id="dlgbox" role="dialog" aria-modal="true"></div></div>
+<script>
+'use strict';
+const D = {"faelle":[{"nr":1,"titel":"Albinismus","quelle":"Blatt 97, Abb. 3","pflicht":true,"buchstabe":"G","erbgang":"AR","personen":{"1":{"s":"w","m":true,"x":180,"y":40},"2":{"s":"m","m":false,"x":302,"y":40},"3":{"s":"w","m":false,"x":40,"y":150},"4":{"s":"m","m":true,"x":139,"y":150},"5":{"s":"w","m":true,"x":237,"y":150},"6":{"s":"w","m":false,"x":330,"y":150},"7":{"s":"m","m":false,"x":427,"y":150},"8":{"s":"w","m":true,"x":90,"y":260},"9":{"s":"m","m":false,"x":344,"y":260},"10":{"s":"w","m":true,"x":411,"y":260}},"paare":[{"v":2,"m":1,"k":[4,5,6]},{"v":4,"m":3,"k":[8]},{"v":7,"m":6,"k":[9,10]}],"hyp":{"AD":{"widerlegt":true,"beispiel":[6,7,10]},"AR":{"widerlegt":false,"beispiel":[]},"XD":{"widerlegt":true,"beispiel":[6,7,10]},"XR":{"widerlegt":true,"beispiel":[10,7]},"Y":{"widerlegt":true,"beispiel":[]}},"genotypen":{"1":"aa","4":"aa","5":"aa","8":"aa","10":"aa","2":"Aa","3":"Aa","6":"Aa","7":"Aa","9":"AA oder Aa"},"auswahl":[2,6,8,9],"wahrsch":null,"gen":null},{"nr":2,"titel":"Piebaldismus","quelle":"Blatt 97, Abb. 4","pflicht":true,"buchstabe":"E","erbgang":"AD","personen":{"1":{"s":"w","m":true,"x":223,"y":40},"2":{"s":"m","m":true,"x":348,"y":40},"3":{"s":"m","m":true,"x":40,"y":150},"4":{"s":"w","m":false,"x":171,"y":150},"5":{"s":"m","m":true,"x":395,"y":150},"6":{"s":"w","m":true,"x":40,"y":260},"7":{"s":"m","m":false,"x":180,"y":260}},"paare":[{"v":2,"m":1,"k":[4,5]},{"v":3,"m":4,"k":[6,7]}],"hyp":{"AD":{"widerlegt":false,"beispiel":[]},"AR":{"widerlegt":true,"beispiel":[1,2,4]},"XD":{"widerlegt":true,"beispiel":[2,4]},"XR":{"widerlegt":true,"beispiel":[1,2,4]},"Y":{"widerlegt":true,"beispiel":[]}},"genotypen":{"1":"Aa","2":"Aa","3":"Aa","6":"Aa","4":"aa","7":"aa","5":"AA oder Aa"},"auswahl":[1,4,5,6],"wahrsch":null,"gen":null},{"nr":3,"titel":"Familie 1","quelle":"Blatt 98, Nr. 1","pflicht":true,"buchstabe":"N","erbgang":"AD","personen":{"1":{"s":"m","m":false,"x":176,"y":40},"2":{"s":"w","m":true,"x":260,"y":40},"3":{"s":"m","m":false,"x":40,"y":140},"4":{"s":"m","m":true,"x":120,"y":140},"5":{"s":"w","m":false,"x":200,"y":140},"6":{"s":"m","m":false,"x":280,"y":140},"7":{"s":"m","m":true,"x":360,"y":140},"8":{"s":"w","m":true,"x":440,"y":140},"9":{"s":"w","m":false,"x":520,"y":140},"10":{"s":"m","m":true,"x":600,"y":140},"11":{"s":"w","m":false,"x":40,"y":240},"12":{"s":"m","m":true,"x":120,"y":240},"13":{"s":"w","m":true,"x":200,"y":240},"14":{"s":"m","m":false,"x":280,"y":240},"15":{"s":"m","m":true,"x":360,"y":240},"16":{"s":"m","m":false,"x":440,"y":240},"17":{"s":"w","m":false,"x":520,"y":240},"18":{"s":"m","m":false,"x":600,"y":240},"19":{"s":"m","m":true,"x":68,"y":340},"20":{"s":"w","m":true,"x":140,"y":340},"21":{"s":"w","m":false,"x":212,"y":340},"22":{"s":"w","m":false,"x":520,"y":340},"23":{"s":"m","m":false,"x":600,"y":340}},"paare":[{"v":1,"m":2,"k":[3,4,6,7,8,9,10]},{"v":4,"m":5,"k":[11,12,14,15,16,17]},{"v":12,"m":13,"k":[19,20,21]},{"v":18,"m":17,"k":[22,23]}],"hyp":{"AD":{"widerlegt":false,"beispiel":[]},"AR":{"widerlegt":true,"beispiel":[12,13,21]},"XD":{"widerlegt":true,"beispiel":[4,11]},"XR":{"widerlegt":true,"beispiel":[2,3]},"Y":{"widerlegt":true,"beispiel":[]}},"genotypen":{"1":"aa","3":"aa","5":"aa","6":"aa","9":"aa","11":"aa","14":"aa","16":"aa","17":"aa","18":"aa","21":"aa","22":"aa","23":"aa","2":"Aa","4":"Aa","7":"Aa","8":"Aa","10":"Aa","12":"Aa","13":"Aa","15":"Aa","19":"AA oder Aa","20":"AA oder Aa"},"auswahl":[7,11,13,19],"wahrsch":{"person":7},"gen":[40,140,240,340]},{"nr":4,"titel":"Familie 2","quelle":"Blatt 98, Nr. 2","pflicht":false,"buchstabe":"O","erbgang":"AR","personen":{"1":{"s":"w","m":false,"x":117,"y":40},"2":{"s":"m","m":true,"x":202,"y":40},"3":{"s":"w","m":false,"x":437,"y":40},"4":{"s":"m","m":false,"x":544,"y":40},"5":{"s":"w","m":false,"x":40,"y":160},"6":{"s":"m","m":false,"x":120,"y":160},"7":{"s":"m","m":true,"x":200,"y":160},"8":{"s":"w","m":true,"x":280,"y":160},"9":{"s":"m","m":false,"x":360,"y":160},"10":{"s":"w","m":true,"x":440,"y":160},"11":{"s":"w","m":true,"x":520,"y":160},"12":{"s":"m","m":false,"x":600,"y":160},"13":{"s":"m","m":false,"x":40,"y":280},"14":{"s":"w","m":true,"x":120,"y":280},"15":{"s":"w","m":false,"x":360,"y":280},"16":{"s":"w","m":false,"x":440,"y":280}},"paare":[{"v":2,"m":1,"k":[6,7,8,9]},{"v":4,"m":3,"k":[10,11,12]},{"v":6,"m":5,"k":[13,14]},{"v":9,"m":10,"k":[15,16]}],"hyp":{"AD":{"widerlegt":true,"beispiel":[3,4,10]},"AR":{"widerlegt":false,"beispiel":[]},"XD":{"widerlegt":true,"beispiel":[3,4,10]},"XR":{"widerlegt":true,"beispiel":[10,4]},"Y":{"widerlegt":true,"beispiel":[]}},"genotypen":{"2":"aa","7":"aa","8":"aa","10":"aa","11":"aa","14":"aa","1":"Aa","3":"Aa","4":"Aa","5":"Aa","6":"Aa","9":"Aa","15":"Aa","16":"Aa","12":"AA oder Aa","13":"AA oder Aa"},"auswahl":[7,9,12,16],"wahrsch":{"person":16},"gen":[40,160,280]},{"nr":5,"titel":"Familie 3","quelle":"Blatt 98, Nr. 3","pflicht":false,"buchstabe":"M","erbgang":"AD","personen":{"1":{"s":"w","m":false,"x":103,"y":40},"2":{"s":"m","m":true,"x":200,"y":40},"3":{"s":"w","m":true,"x":440,"y":40},"4":{"s":"m","m":false,"x":532,"y":40},"5":{"s":"m","m":true,"x":40,"y":150},"6":{"s":"w","m":true,"x":120,"y":150},"7":{"s":"w","m":true,"x":200,"y":150},"8":{"s":"m","m":false,"x":280,"y":150},"9":{"s":"w","m":false,"x":360,"y":150},"10":{"s":"w","m":true,"x":440,"y":150},"11":{"s":"m","m":true,"x":520,"y":150},"12":{"s":"w","m":true,"x":600,"y":150},"13":{"s":"m","m":false,"x":680,"y":150},"14":{"s":"w","m":true,"x":40,"y":260},"15":{"s":"m","m":true,"x":120,"y":260},"16":{"s":"w","m":false,"x":200,"y":260},"17":{"s":"m","m":true,"x":280,"y":260},"18":{"s":"w","m":true,"x":360,"y":260},"19":{"s":"m","m":false,"x":440,"y":260},"20":{"s":"w","m":false,"x":520,"y":260},"21":{"s":"w","m":true,"x":600,"y":260},"22":{"s":"m","m":true,"x":680,"y":260},"23":{"s":"w","m":false,"x":40,"y":370},"24":{"s":"m","m":true,"x":120,"y":370},"25":{"s":"w","m":true,"x":200,"y":370},"26":{"s":"w","m":false,"x":440,"y":370},"27":{"s":"w","m":false,"x":520,"y":370},"28":{"s":"w","m":false,"x":600,"y":370},"29":{"s":"m","m":false,"x":680,"y":370}},"paare":[{"v":2,"m":1,"k":[5,6,7]},{"v":4,"m":3,"k":[8,9,10,11,12]},{"v":8,"m":7,"k":[15,16,17,18]},{"v":13,"m":12,"k":[20,21,22]},{"v":15,"m":14,"k":[23,24,25]},{"v":19,"m":20,"k":[26,27,28,29]}],"hyp":{"AD":{"widerlegt":false,"beispiel":[]},"AR":{"widerlegt":true,"beispiel":[14,15,23]},"XD":{"widerlegt":true,"beispiel":[15,23]},"XR":{"widerlegt":true,"beispiel":[14,15,23]},"Y":{"widerlegt":true,"beispiel":[]}},"genotypen":{"1":"aa","4":"aa","8":"aa","9":"aa","13":"aa","16":"aa","19":"aa","20":"aa","23":"aa","26":"aa","27":"aa","28":"aa","29":"aa","3":"Aa","5":"Aa","6":"Aa","7":"Aa","10":"Aa","11":"Aa","12":"Aa","14":"Aa","15":"Aa","17":"Aa","18":"Aa","21":"Aa","22":"Aa","2":"AA oder Aa","24":"AA oder Aa","25":"AA oder Aa"},"auswahl":[3,14,20,24],"wahrsch":{"person":20},"gen":[40,150,260,370]}],"loesungswort":{"pflicht":"GEN","mit_bonus":"GENOM"},"untertitel":"Übung zur Stammbaumanalyse","uebertragen":"Erbgang, zu jeder Hypothese das Ergebnis, die Personen mit dem Widerspruch und eine Begründung mit Genotypen, dazu die Genotypen der vier Personen"};
+const KEY = 'fallakten-stammbaum-v1';
+const NB = ' ';
+const HYP = ['AD', 'AR', 'XD', 'XR', 'Y'];
+const HNAME = { AD: 'autosomal-dominant', AR: 'autosomal-rezessiv', XD: 'X-chromosomal-dominant', XR: 'X-chromosomal-rezessiv', Y: 'Y-chromosomal' };
+const GTS = ['AA', 'Aa', 'aa', 'AA oder Aa'];
+const PROZ = [0, 25, 50, 75, 100];
+const $ = (s) => document.querySelector(s);
+
+/* ---------- Speichern ---------- */
+function neuerStand() { return { faelle: {}, ansicht: { art: 'start' } }; }
+function laden() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.faelle ? s : null; } catch (e) { return null; } }
+function sichern() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function loeschen() { try { localStorage.removeItem(KEY); } catch (e) {} S = neuerStand(); }
+let S = laden() || neuerStand();
+
+function fall(nr) { return D.faelle.find((f) => f.nr === nr); }
+function fs(nr) {
+  if (!S.faelle[nr]) {
+    const hyp = {};
+    HYP.forEach((h) => { hyp[h] = { wahl: null, auswahl: [], ok: false, stufe: 0, fb: null, zeuge: null }; });
+    S.faelle[nr] = { schritt: 'hyp', aktiv: 'AD', hyp, gen: {}, genOk: false, genStufe: 0, genFalsch: [], genFb: null,
+      q: { km: ['', ''], kv: ['', ''], f: ['', '', '', ''], p: {} }, qOk: false, qStufe: 0, qFb: null, qFalsch: {}, gesichert: false };
+  }
+  return S.faelle[nr];
+}
+function schritte(f) { return f.wahrsch ? ['hyp', 'gen', 'quadrat', 'sichern'] : ['hyp', 'gen', 'sichern']; }
+const SNAME = { hyp: 'Hypothesen', gen: 'Genotypen', quadrat: 'Kombinationsquadrat', sichern: 'Ergebnis sichern' };
+const SKURZ = { hyp: 'Hypothesen', gen: 'Genotypen', quadrat: 'Quadrat', sichern: 'Sichern' };
+function schrittFertig(f, st, s) {
+  if (s === 'hyp') return HYP.every((h) => st.hyp[h].ok);
+  if (s === 'gen') return st.genOk;
+  if (s === 'quadrat') return st.qOk;
+  return st.gesichert;
+}
+function gelöst(nr) { const st = S.faelle[nr]; return !!(st && st.gesichert); }
+
+/* ---------- Fachlogik ---------- */
+function P(f, id) { return f.personen[id]; }
+function kindwort(f, c) { return P(f, c).s === 'w' ? 'Tochter' : 'Sohn'; }
+function zeugen(f, h) {
+  const z = [];
+  f.paare.forEach(({ v, m, k }) => {
+    k.forEach((c) => {
+      const pv = P(f, v), pm = P(f, m), pc = P(f, c);
+      if ((h === 'AD' || h === 'XD') && !pv.m && !pm.m && pc.m) z.push({ art: 'eltern_ohne', ids: [v, m, c], key: c, v, m, c });
+      if ((h === 'AR' || h === 'XR') && pv.m && pm.m && !pc.m) z.push({ art: 'eltern_mit', ids: [v, m, c], key: c, v, m, c });
+      if (h === 'XR') {
+        if (pm.m && pc.s === 'm' && !pc.m) z.push({ art: 'mutter_sohn', ids: [m, c], key: c, m, c });
+        if (pc.s === 'w' && pc.m && !pv.m) z.push({ art: 'tochter_vater', ids: [v, c], key: c, v, c });
+      }
+      if (h === 'XD') {
+        if (pv.m && pc.s === 'w' && !pc.m) z.push({ art: 'vater_tochter', ids: [v, c], key: c, v, c });
+        if (pc.s === 'm' && pc.m && !pm.m) z.push({ art: 'sohn_mutter', ids: [m, c], key: c, m, c });
+      }
+      if (h === 'Y' && pc.s === 'm' && pv.m !== pc.m) z.push({ art: 'vater_sohn', ids: [v, c], key: c, v, c });
+    });
+  });
+  if (h === 'Y') Object.keys(f.personen).map(Number).forEach((id) => {
+    const p = P(f, id); if (p.s === 'w' && p.m) z.push({ art: 'frau', ids: [id], key: id, w: id });
+  });
+  return z;
+}
+function beschreibe(f, z) {
+  const kw = z.c ? kindwort(f, z.c) : '';
+  const e1 = Math.min(z.v, z.m), e2 = Math.max(z.v, z.m);
+  switch (z.art) {
+    case 'eltern_ohne': return `Die Eltern ${e1} und ${e2} zeigen das Merkmal nicht, ihr${kw === 'Sohn' ? '' : 'e'} ${kw} ${z.c} zeigt es. Bei einem dominanten Erbgang müsste mindestens ein Elternteil das Merkmal zeigen.`;
+    case 'eltern_mit': return `Die Eltern ${e1} und ${e2} zeigen das Merkmal, ihr${kw === 'Sohn' ? '' : 'e'} ${kw} ${z.c} zeigt es nicht. Bei einem rezessiven Erbgang tragen Eltern mit Merkmal nur das Allel a und können nur a weitergeben.`;
+    case 'mutter_sohn': return `Die Mutter ${z.m} zeigt das Merkmal, ihr Sohn ${z.c} nicht. Eine Mutter mit Merkmal hat auf beiden X-Chromosomen das Allel a, jeder Sohn erhält eines davon.`;
+    case 'tochter_vater': return `Die Tochter ${z.c} zeigt das Merkmal, ihr Vater ${z.v} nicht. Die Tochter hat ein X-Chromosom mit a von ihrem Vater erhalten, er müsste das Merkmal also zeigen.`;
+    case 'vater_tochter': return `Der Vater ${z.v} zeigt das Merkmal, seine Tochter ${z.c} nicht. Ein Vater gibt sein X-Chromosom mit A an jede Tochter weiter.`;
+    case 'sohn_mutter': return `Der Sohn ${z.c} zeigt das Merkmal, seine Mutter ${z.m} nicht. Ein Sohn erhält sein X-Chromosom von der Mutter, sie müsste das Allel A tragen und das Merkmal zeigen.`;
+    case 'vater_sohn': return `Der Vater ${z.v} und sein Sohn ${z.c} unterscheiden sich im Merkmal. Ein Vater gibt sein Y-Chromosom an jeden Sohn weiter.`;
+    case 'frau': return `Person ${z.w} ist eine Frau und zeigt das Merkmal. Frauen haben kein Y-Chromosom.`;
+  }
+  return '';
+}
+function kurz(z) { return z.ids.slice().sort((a, b) => a - b).join(', '); }
+function bevorzugt(f, h) {
+  const Z = zeugen(f, h); if (!Z.length) return null;
+  const b = (f.hyp[h].beispiel || []).slice().sort((a, b2) => a - b2).join(',');
+  return Z.find((z) => z.ids.slice().sort((a, b2) => a - b2).join(',') === b) || Z[0];
+}
+function pruefeAuswahl(f, h, sel) {
+  const Z = zeugen(f, h);
+  if (!sel.length) return { art: 'leer' };
+  const ok = Z.find((z) => sel.includes(z.key) && sel.every((id) => z.ids.includes(id)));
+  if (ok) return { art: 'ok', z: ok };
+  // Mehrere vollständige Widersprüche zugleich angetippt: ebenfalls richtig (Fachprüfung 17.12.2026)
+  const voll = Z.filter((z) => z.ids.every((id) => sel.includes(id)));
+  if (voll.length && sel.every((id) => voll.some((z) => z.ids.includes(id)))) return { art: 'ok', z: voll[0], mehrere: voll.length > 1 };
+  if (Z.find((z) => sel.every((id) => z.ids.includes(id)))) return { art: 'ohneKind' };
+  if (Z.find((z) => z.ids.every((id) => sel.includes(id)))) return { art: 'zuviel' };
+  return { art: 'falsch' };
+}
+function hypTipps(f, h) {
+  const t1 = {
+    AD: 'Bei einem dominanten Erbgang zeigt ein Kind das Merkmal nur, wenn mindestens ein Elternteil es zeigt.',
+    AR: 'Bei einem rezessiven Erbgang haben Menschen mit Merkmal den Genotyp aa. Zeigen beide Eltern das Merkmal, können sie nur a weitergeben.',
+    XD: 'Ein Vater gibt sein X-Chromosom an alle Töchter weiter, ein Sohn erhält sein X-Chromosom von der Mutter. Bei X-chromosomal-dominantem Erbgang zeigen deshalb alle Töchter eines Vaters mit Merkmal das Merkmal, und ein Sohn mit Merkmal hat eine Mutter mit Merkmal.',
+    XR: 'Bei X-chromosomal-rezessivem Erbgang zeigen alle Söhne einer Mutter mit Merkmal das Merkmal. Eine Tochter mit Merkmal hat einen Vater mit Merkmal.',
+    Y: 'Ein Y-Chromosom haben nur Männer. Ein Vater gibt es an jeden Sohn weiter.',
+  }[h];
+  const t2 = {
+    AD: 'Suche ein Paar, bei dem beide Eltern das Merkmal nicht zeigen. Prüfe, ob eines ihrer Kinder das Merkmal zeigt.',
+    AR: 'Suche ein Paar, bei dem beide Eltern das Merkmal zeigen. Prüfe, ob eines ihrer Kinder das Merkmal nicht zeigt.',
+    XD: 'Prüfe Väter mit Merkmal und ihre Töchter, Söhne mit Merkmal und ihre Mütter sowie Paare ohne Merkmal mit einem Kind mit Merkmal.',
+    XR: 'Prüfe Mütter mit Merkmal und ihre Söhne, Töchter mit Merkmal und ihre Väter sowie Paare mit Merkmal und einem Kind ohne Merkmal.',
+    Y: 'Achte darauf, ob eine Frau das Merkmal zeigt oder ob sich ein Vater und sein Sohn im Merkmal unterscheiden.',
+  }[h];
+  const z = bevorzugt(f, h);
+  let t3;
+  if (!z) t3 = 'Kein Paar und keine Person im Stammbaum widerspricht dieser Hypothese. Sie ist damit nicht widerlegt.';
+  else if (z.art === 'frau') t3 = `Sieh dir Person ${z.w} an.`;
+  else t3 = `Sieh dir die Personen ${kurz(z)} an.`;
+  return [t1, t2, t3];
+}
+function genotypVon(f, id) { return f.genotypen[String(id)]; }
+function verwandte(f, id) {
+  const el = f.paare.find((p) => p.k.includes(id));
+  const kinder = f.paare.filter((p) => p.v === id || p.m === id).flatMap((p) => p.k);
+  return { eltern: el ? [el.v, el.m] : [], kinder };
+}
+function begruendung(f, id) {
+  const p = P(f, id), g = genotypVon(f, id), dom = f.erbgang === 'AD';
+  const sein = p.s === 'w' ? 'ihr' : 'sein';
+  const { eltern, kinder } = verwandte(f, id);
+  const aa = (x) => genotypVon(f, x) === 'aa';
+  if (g === 'aa') return dom ? `Person ${id} zeigt das Merkmal nicht. Bei dominantem Erbgang hat sie deshalb kein A.`
+    : `Person ${id} zeigt das Merkmal. Bei rezessivem Erbgang zeigt es nur, wer aa hat.`;
+  const start = dom ? `Person ${id} zeigt das Merkmal und hat mindestens ein A.` : `Person ${id} zeigt das Merkmal nicht und hat mindestens ein A.`;
+  if (g === 'Aa') {
+    const e = eltern.find(aa);
+    if (e !== undefined) return `${start} ${P(f, e).s === 'w' ? 'Die Mutter' : 'Der Vater'} ${e} hat aa und hat ${sein === 'ihr' ? 'ihr' : 'ihm'} ein a weitergegeben.`;
+    const k = kinder.find(aa);
+    return `${start} ${sein === 'ihr' ? 'Ihr' : 'Sein'} Kind ${k} hat aa und hat von Person ${id} ein a erhalten.`;
+  }
+  return `${start} Kein Elternteil und kein Kind von Person ${id} hat aa. Ob Person ${id} ein a trägt, lässt sich aus dem Stammbaum nicht ablesen.`;
+}
+function genTipps(f, st) {
+  const t1 = f.erbgang === 'AD'
+    ? 'Bei dominantem Erbgang zeigt jede Person mit mindestens einem A das Merkmal. Wer das Merkmal nicht zeigt, hat aa.'
+    : 'Bei rezessivem Erbgang zeigt nur eine Person mit aa das Merkmal. Wer das Merkmal nicht zeigt, hat mindestens ein A.';
+  const t2 = 'Ein Kind erhält von jedem Elternteil ein Allel. Sieh dir bei jeder markierten Person die Eltern und die Kinder an. Hat eine von ihnen aa, trägt die markierte Person mindestens ein a.';
+  const liste = st.genFalsch.length ? st.genFalsch : [f.auswahl[0]];
+  return [t1, t2, liste.map((id) => begruendung(f, id)).join(' ')];
+}
+function sortiere(a, b) { return [a, b].sort((x, y) => (x === 'A' ? 0 : 1) - (y === 'A' ? 0 : 1)).join(''); }
+function quadratSoll(f) {
+  const g = genotypVon(f, f.wahrsch.person);
+  const zeigt = (k) => (f.erbgang === 'AD' ? k.includes('A') : k === 'aa');
+  const kinder = []; g.split('').forEach((a) => g.split('').forEach((b) => kinder.push(sortiere(a, b))));
+  const anteil = (k) => 25 * kinder.filter((x) => x === k).length;
+  return { g, p: { AA: anteil('AA'), Aa: anteil('Aa'), aa: anteil('aa'), mit: 25 * kinder.filter(zeigt).length } };
+}
+const QTIPPS = [
+  'Bei der Meiose werden die homologen Chromosomen getrennt. Jede Keimzelle erhält deshalb nur eines der beiden Allele. Eine Person mit Aa bildet Keimzellen mit A und Keimzellen mit a.',
+  'Trage oben die beiden Keimzellen des Vaters und links die beiden Keimzellen der Mutter ein. Jedes Feld verbindet das Allel seiner Zeile mit dem Allel seiner Spalte.',
+  'Jedes Feld ist gleich wahrscheinlich und steht für 25' + NB + '%. Zähle die Felder je Genotyp. Entscheide danach mit dem Erbgang, welche Genotypen das Merkmal zeigen.',
+];
+
+/* ---------- Allel-Animation im Stammbaum (17.12.2026) ---------- */
+const ANIM = { gespielt: null };
+const ANIM_RUHIG = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animHyp(f, h, z, key) {
+  const L = [], C = [];
+  let R = null;
+  const c = z.c, tochter = c !== undefined && P(f, c).s === 'w';
+  const xchr = h === 'XD' || h === 'XR';
+  switch (z.art) {
+    case 'eltern_ohne': case 'eltern_mit':
+      if (!xchr) { L.push([z.v, 'aa'], [z.m, 'aa']); C.push([z.v, c, 'a'], [z.m, c, 'a']); R = [c, 'aa']; }
+      else { L.push([z.v, 'XaY'], [z.m, 'XaXa']); C.push([z.v, c, tochter ? 'Xa' : 'Y'], [z.m, c, 'Xa']); R = [c, tochter ? 'XaXa' : 'XaY']; }
+      break;
+    case 'mutter_sohn': case 'sohn_mutter': L.push([z.m, 'XaXa']); C.push([z.m, c, 'Xa']); R = [c, 'XaY']; break;
+    case 'tochter_vater': case 'vater_tochter': L.push([z.v, 'XAY']); C.push([z.v, c, 'XA']); R = [c, 'XAX?']; break;
+    case 'vater_sohn': L.push([z.v, 'Y']); C.push([z.v, c, 'Y']); R = [c, 'Y wie Vater']; break;
+    case 'frau': R = [z.w, 'XX, kein Y']; break;
+    default: return null;
+  }
+  return { key, art: 'hyp', schritte: [{ L, C, R, rot: true }] };
+}
+function animGen(f, ids, key) {
+  const aa = (x) => genotypVon(f, x) === 'aa';
+  const schritte = ids.map((id) => {
+    const g = genotypVon(f, id), L = [], C = [];
+    if (g === 'Aa') {
+      const { eltern, kinder } = verwandte(f, id);
+      const e = eltern.find(aa);
+      if (e !== undefined) { L.push([e, 'aa']); C.push([e, id, 'a']); }
+      else { const k = kinder.find(aa); if (k !== undefined) { L.push([k, 'aa']); C.push([id, k, 'a']); } }
+    }
+    return { L, C, R: [id, g === 'AA oder Aa' ? 'AA/Aa' : g], rot: false };
+  });
+  return { key, art: 'gen', schritte };
+}
+function animPlan(f, st, sch) {
+  if (sch === 'hyp') {
+    const h = st.aktiv, a = st.hyp[h];
+    let z = null, art = '';
+    if (a.ok && a.wahl === 'w' && a.zeuge) { z = a.zeuge; art = 'l'; }
+    else if (!a.ok && a.stufe >= 3) { z = bevorzugt(f, h); art = 't'; }
+    return z ? animHyp(f, h, z, `${f.nr}|${h}|${art}|${kurz(z)}`) : null;
+  }
+  if (sch === 'gen') {
+    let ids = null;
+    if (st.genOk) ids = f.auswahl;
+    else if (st.genStufe >= 3) ids = st.genFalsch.length ? st.genFalsch : [f.auswahl[0]];
+    return ids ? animGen(f, ids, `${f.nr}|gen|${st.genOk ? 'l' : 't'}|${ids.join(',')}`) : null;
+  }
+  return null;
+}
+function gtxt(s) {
+  // X mit tiefgestelltem Allel wie in Natura, z. B. XaY
+  const teile = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === 'X' && /[Aa?]/.test(s[i + 1] || '')) { teile.push([s[i], 0], [s[i + 1], 1]); i++; }
+    else teile.push([s[i], 0]);
+  }
+  let out = '', tief = 0;
+  teile.forEach(([t, sub]) => {
+    const dy = (sub ? 6 : 0) - tief; tief = sub ? 6 : 0;
+    out += `<tspan${dy ? ` dy="${dy}"` : ''}${sub ? ' font-size="0.72em"' : ''}>${t === '?' ? '?' : t}</tspan>`;
+  });
+  return out;
+}
+function pille(x, y, text, art) {
+  const breite = Math.max(44, text.replace(/X([Aa?])/g, 'X').length * 16 + (text.match(/X[Aa?]/g) || []).length * 11 + 20);
+  const stil = { eltern: ['#ffffff', '#147A76', '#0f4f4c'], rot: ['#fdecea', '#c0392b', '#9b2a1f'], gut: ['#e3f4f3', '#147A76', '#0f4f4c'] }[art];
+  return `<rect x="${x - breite / 2}" y="${y - 18}" width="${breite}" height="36" rx="18" fill="${stil[0]}" stroke="${stil[1]}" stroke-width="2.2"/>`
+    + `<text class="animtext" x="${x}" y="${y + 8}" fill="${stil[2]}">${gtxt(text)}</text>`;
+}
+function animSvg(f, plan, statisch) {
+  const pos = (id) => ({ x: P(f, id).x, y: P(f, id).y + 50 });  // über der Personennummer
+  let s = '<g class="anim" pointer-events="none">';
+  if (!statisch) s += '<rect width="0" height="0"><animate id="animstart" attributeName="width" begin="indefinite" dur="0.01s" from="0" to="0"/></rect>';
+  const auf = (t, dur) => statisch ? '' : `<animate attributeName="opacity" from="0" to="1" begin="animstart.begin+${t.toFixed(2)}s" dur="${dur}s" fill="freeze"/>`;
+  const op = statisch ? '1' : '0';
+  let t = 0.2;
+  plan.schritte.forEach((sc) => {
+    sc.L.forEach(([id, g]) => { const p = pos(id); s += `<g opacity="${op}">${pille(p.x, p.y, g, 'eltern')}${auf(t, 0.4)}</g>`; });
+    t += sc.L.length ? 0.6 : 0;
+    const ziele = {};
+    sc.C.forEach(([von, nach, g], i) => {
+      ziele[nach] = (ziele[nach] || 0) + 1;
+      if (statisch) return;
+      const a = P(f, von), b = pos(nach);
+      const n = sc.C.filter((c) => c[1] === nach).length, k = ziele[nach] - 1;
+      const bx = b.x + (n > 1 ? (k ? 26 : -26) : 0);
+      const start = t + i * 0.45, ende = start + 1.2;
+      s += `<g opacity="0" transform="translate(${a.x} ${a.y})">`
+        + `<rect x="-${g.length > 1 ? 26 : 19}" y="-18" width="${g.length > 1 ? 52 : 38}" height="36" rx="8" fill="#f3d98a" stroke="#a37b1c" stroke-width="2"/>`
+        + `<text class="animtext" x="0" y="8" fill="#4a3608">${gtxt(g)}</text>`
+        + `<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" begin="animstart.begin+${start.toFixed(2)}s" dur="${(ende - start + 0.5).toFixed(2)}s" fill="freeze"/>`
+        + `<animateTransform attributeName="transform" type="translate" from="${a.x} ${a.y}" to="${bx} ${b.y}" begin="animstart.begin+${start.toFixed(2)}s" dur="1.2s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" keyTimes="0;1"/>`
+        + '</g>';
+    });
+    if (sc.C.length) t += (sc.C.length - 1) * 0.45 + 1.4;
+    if (sc.R) {
+      const p = pos(sc.R[0]);
+      s += `<g opacity="${op}">${pille(p.x, p.y, sc.R[1], sc.rot ? 'rot' : 'gut')}${auf(t, 0.4)}</g>`;
+      t += 0.8;
+    }
+  });
+  return s + '</g>';
+}
+function animHinweis(plan) {
+  if (!plan) return '';
+  const satz = plan.art === 'hyp'
+    ? 'Im Stammbaum siehst du, welche Allele bei dieser Hypothese weitergegeben würden. Der rote Genotyp passt nicht zum Merkmal der Person.'
+    : 'Im Stammbaum siehst du, von wem ein a stammt und welcher Genotyp sich daraus ergibt.';
+  return `<div class="animhinweis"><p class="klein">${satz}</p><button class="btn klein" data-act="animneu">Noch einmal abspielen</button></div>`;
+}
+
+/* ---------- Stammbaum zeichnen ---------- */
+function baumSvg(f, mark) {
+  const ids = Object.keys(f.personen).map(Number);
+  const xs = ids.map((i) => P(f, i).x), ys = ids.map((i) => P(f, i).y);
+  const links = Math.min(...xs) - (f.gen ? 78 : 42), rechts = Math.max(...xs) + 42;
+  const oben = Math.min(...ys) - 36, unten = Math.max(...ys) + (mark.anim ? 72 : 58);
+  const w = rechts - links, h = unten - oben;
+  let s = `<svg viewBox="${links} ${oben} ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stammbaum Fall ${f.nr}">`;
+  s += '<g stroke="#4c5b5a" stroke-width="2.4" fill="none" stroke-linecap="square">';
+  f.paare.forEach(({ v, m, k }) => {
+    const a = P(f, v), b = P(f, m), y = a.y;
+    const mx = (a.x + b.x) / 2, cy = P(f, k[0]).y, by = y + (cy - y) / 2;
+    s += `<line x1="${a.x}" y1="${y}" x2="${b.x}" y2="${y}"/>`;
+    s += `<line x1="${mx}" y1="${y}" x2="${mx}" y2="${by}"/>`;
+    const kx = k.map((c) => P(f, c).x).concat([mx]);
+    s += `<line x1="${Math.min(...kx)}" y1="${by}" x2="${Math.max(...kx)}" y2="${by}"/>`;
+    k.forEach((c) => { s += `<line x1="${P(f, c).x}" y1="${by}" x2="${P(f, c).x}" y2="${P(f, c).y - 20}"/>`; });
+  });
+  s += '</g>';
+  if (f.gen) ['I', 'II', 'III', 'IV'].slice(0, f.gen.length).forEach((t, i) => { s += `<text class="genlabel" x="${links + 6}" y="${f.gen[i] + 7}">${t}</text>`; });
+  ids.forEach((id) => {
+    const p = P(f, id), x = p.x, y = p.y;
+    const halo = mark.halo && mark.halo.includes(id), sel = mark.sel && mark.sel.includes(id), zeuge = mark.zeuge && mark.zeuge.includes(id);
+    const falsch = mark.falsch && mark.falsch.includes(id);
+    s += `<g class="p" data-act="person" data-id="${id}" role="button" aria-label="Person ${id}">`;
+    s += `<rect class="treffer" x="${x - 38}" y="${y - 34}" width="76" height="90"/>`;
+    if (halo) s += `<circle cx="${x}" cy="${y}" r="30" fill="${falsch ? '#ffd9a0' : '#f3f08a'}" stroke="${falsch ? '#E08A00' : '#c9c21c'}" stroke-width="2"/>`;
+    const fill = p.m ? 'var(--symbol)' : '#fff';
+    if (p.s === 'm') s += `<rect x="${x - 20}" y="${y - 20}" width="40" height="40" fill="${fill}" stroke="var(--symbol)" stroke-width="2.6"/>`;
+    else s += `<circle cx="${x}" cy="${y}" r="21.5" fill="${fill}" stroke="var(--symbol)" stroke-width="2.6"/>`;
+    if (zeuge) s += `<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="#147A76" stroke-width="5" stroke-dasharray="7 5"/>`;
+    if (sel) s += `<circle cx="${x}" cy="${y}" r="29" fill="none" stroke="#E08A00" stroke-width="6"/>`;
+    s += `<text class="nr" x="${x}" y="${y + 50}">${id}</text></g>`;
+  });
+  if (mark.anim) s += animSvg(f, mark.anim, mark.animStatisch);
+  return s + '</svg>';
+}
+function baumMasse(f) {
+  const ids = Object.keys(f.personen).map(Number);
+  const xs = ids.map((i) => P(f, i).x), ys = ids.map((i) => P(f, i).y);
+  return { w: Math.max(...xs) - Math.min(...xs) + (f.gen ? 120 : 84), h: Math.max(...ys) - Math.min(...ys) + 90 };
+}
+const SYM_M = '<svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" fill="#fff" stroke="#1f3f3d" stroke-width="2"/></svg>';
+const SYM_W = '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#fff" stroke="#1f3f3d" stroke-width="2"/></svg>';
+const SYM_X = '<svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" fill="#1f3f3d"/></svg>';
+const SYM_XW = '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#1f3f3d"/></svg>';
+
+/* ---------- Ansichten ---------- */
+/* ---------- Ermittlerrang und Fortschritt ---------- */
+const RANG = ['Anwärter*in', 'Ermittler*in', 'Kommissar*in', 'Hauptkommissar*in', 'Chefermittler*in', 'Chefermittler*in mit Auszeichnung'];
+function anzahlGeloest() { return D.faelle.filter((f) => gelöst(f.nr)).length; }
+function abzeichen(n) {
+  const farbe = n >= 5 ? '#c99a3a' : n >= 3 ? '#b9bcc2' : n >= 1 ? '#b07a45' : '#8b8272';
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 L56 12 V32 C56 46 45 56 32 61 C19 56 8 46 8 32 V12 Z" fill="${farbe}" stroke="#2e2823" stroke-width="3"/>`
+    + `<path d="M32 8 L51 15.5 V32 C51 43 42 51 32 55.5 C22 51 13 43 13 32 V15.5 Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`
+    + `<path d="M32 19 l3.8 8 8.7 1.1 -6.4 6 1.7 8.6 -7.8 -4.3 -7.8 4.3 1.7 -8.6 -6.4 -6 8.7 -1.1 z" fill="#fffdf6" stroke="#2e2823" stroke-width="1.5"/></svg>`;
+}
+function sterne(n) { let s = ''; for (let i = 0; i < D.faelle.length; i++) s += i < n ? '★' : '<span class="aus">★</span>'; return s; }
+function renderRang() {
+  const n = anzahlGeloest();
+  $('#rang').innerHTML = `${abzeichen(n)}<span class="rname"><b>${RANG[n]}</b></span>`;
+  $('#rang').setAttribute('aria-label', 'Dein Rang: ' + RANG[n]);
+}
+function hypZahl(nr) { const st = S.faelle[nr]; return st ? HYP.filter((h) => st.hyp[h].ok).length : 0; }
+function pips(nr) { const k = hypZahl(nr); let s = '<span class="pips" aria-hidden="true">'; for (let i = 0; i < 5; i++) s += `<i class="${i < k ? 'an' : ''}"></i>`; return s + '</span>'; }
+function fallAnteil(f) {
+  const st = S.faelle[f.nr]; if (!st) return 0;
+  const l = schritte(f); if (st.gesichert) return 1;
+  const hyp = hypZahl(f.nr) / 5, rest = l.slice(1).filter((s) => schrittFertig(f, st, s)).length;
+  return (hyp + rest) / l.length;
+}
+function zeigeToast(n) {
+  const alt = document.getElementById('toast'); if (alt) alt.remove();
+  const t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status');
+  t.innerHTML = `${abzeichen(n)}<div><small>Neuer Rang</small><b>${RANG[n]}</b></div>`;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4300);
+}
+
+function renderWort() {
+  const erstBonus = D.faelle.find((f) => !f.pflicht);
+  $('#wort').innerHTML = D.faelle.map((f) => `<span class="${gelöst(f.nr) ? 'da' : ''} ${f.pflicht ? '' : 'bonus'} ${f === erstBonus ? 'erst' : ''}" aria-label="Buchstabe Fall ${f.nr}">${gelöst(f.nr) ? f.buchstabe : ''}</span>`).join('');
+}
+function viewStart() {
+  const pflichtFertig = D.faelle.filter((f) => f.pflicht).every((f) => gelöst(f.nr));
+  const alle = D.faelle.every((f) => gelöst(f.nr));
+  const nrn = (l) => (l.length > 2 ? `Fall ${l[0]} bis ${l[l.length - 1]}` : `Fall ${l.join(' und ')}`);
+  const pflichtText = nrn(D.faelle.filter((f) => f.pflicht).map((f) => f.nr));
+  const bonusL = D.faelle.filter((f) => !f.pflicht).map((f) => f.nr);
+  const bonusText = nrn(bonusL) + (bonusL.length > 1 ? ' sind' : ' ist');
+  let h = '<div class="start"><div class="startinner">';
+  h += '<div><h1>Fallakten</h1><p class="klein" style="margin-top:4px">' + D.untertitel + '</p></div>';
+  const ng = anzahlGeloest(), gesamt = D.faelle.length;
+  h += `<div class="rangkarte">${abzeichen(ng)}<div class="rtext"><span class="klein">Dein Rang</span><span class="rtitel">${RANG[ng]}</span>`;
+  h += `<div class="leiste" aria-hidden="true"><span style="width:${Math.round(100 * ng / gesamt)}%"></span></div>`;
+  h += `<span class="klein">${ng === 0 ? `Löse deinen ersten Fall für den Rang ${RANG[1]}.` : ng < gesamt ? `Löse einen weiteren Fall für den Rang ${RANG[ng + 1]}.` : 'Alle Fälle gelöst.'}</span></div>`;
+  h += `<div class="sterne" aria-label="${ng} von ${gesamt} Fällen gelöst">${sterne(ng)}</div></div>`;
+  h += '<p>Jeder Stammbaum ist ein Fall. Prüfe zu jedem Fall alle fünf Hypothesen zum Erbgang und gib die Genotypen ausgewählter Personen an. In Fall 3 bis 5 berechnest du zusätzlich mit dem Kombinationsquadrat, mit welcher Wahrscheinlichkeit ein Kind das Merkmal zeigt. Jeder gelöste und gesicherte Fall liefert einen Buchstaben für das Lösungswort.</p>';
+  h += '<div class="chips"><span><i>1</i>Hypothese antippen</span><span><i>2</i>„widerlegt“ oder „nicht widerlegt“ wählen</span><span><i>3</i>bei „widerlegt“ die Personen im Stammbaum antippen</span><span><i>4</i>„Prüfen“</span></div>';
+  h += '<div class="faelle">';
+  D.faelle.forEach((f) => {
+    const st = S.faelle[f.nr];
+    const status = gelöst(f.nr) ? '' : st ? 'in Arbeit, ' + SNAME[st.schritt] : 'offen';
+    h += `<button class="fall ${gelöst(f.nr) ? 'geloest' : ''} ${f.pflicht ? '' : 'bonus'}" data-act="oeffnen" data-nr="${f.nr}">`;
+    if (!f.pflicht) h += '<span class="marke">Für Schnelle</span>';
+    h += `<span class="fnr">Fall ${f.nr}</span><span class="ftitel">${f.titel}</span>`;
+    if (gelöst(f.nr)) h += '<span class="gstempel" aria-hidden="true">GELÖST</span>';
+    h += gelöst(f.nr) ? `<span class="fstatus">gesichert, Buchstabe <span class="buchst">${f.buchstabe}</span></span>` : `<span class="fstatus">${status}</span>`;
+    h += `<span class="fortschritt">${pips(f.nr)} Hypothesen ${hypZahl(f.nr)}/5</span>`;
+    h += `<span class="leiste" aria-hidden="true"><span style="width:${Math.round(100 * fallAnteil(f))}%"></span></span>`;
+    h += '</button>';
+  });
+  h += '</div>';
+  if (alle) h += `<div class="fb gut"><p>Du hast alle fünf Fälle gelöst. Das Lösungswort mit Bonus lautet <b>${D.loesungswort.mit_bonus}</b>.</p></div>`;
+  else if (pflichtFertig) h += `<div class="fb gut"><p>Du hast alle Pflichtfälle gelöst. Das Lösungswort lautet <b>${D.loesungswort.pflicht}</b>. Bearbeite ${nrn(bonusL)} für weitere Buchstaben.</p></div>`;
+  else h += `<p class="klein">${pflichtText} sind Pflicht, ${bonusText} für Schnelle. Dein Stand wird nur auf diesem iPad gespeichert.</p>`;
+  h += '</div></div>';
+  $('#main').innerHTML = h;
+  $('#nav').innerHTML = '<span class="navtext">Tippe einen Fall an.</span><button class="btn klein" data-act="beenden">Sitzung beenden</button>';
+}
+
+function viewFall() {
+  const nr = S.ansicht.nr, f = fall(nr), st = fs(nr);
+  const sch = st.schritt;
+  const mark = {};
+  if (sch === 'hyp') {
+    const a = st.hyp[st.aktiv];
+    if (a.ok && a.zeuge) mark.zeuge = a.zeuge.ids;
+    else if (a.wahl === 'w') mark.sel = a.auswahl;
+  } else if (sch === 'gen') { mark.halo = f.auswahl; mark.falsch = st.genFalsch; }
+  else if (sch === 'quadrat') mark.halo = [f.wahrsch.person];
+  mark.anim = animPlan(f, st, sch);
+  mark.animStatisch = !mark.anim || ANIM_RUHIG || ANIM.gespielt === mark.anim.key;
+  const m = baumMasse(f);
+  const legende = `<span class="legende">${SYM_M} Mann</span><span class="legende">${SYM_W} Frau</span><span class="legende">${SYM_X}${SYM_XW} zeigt das Merkmal</span><span class="legende">${SYM_M}${SYM_W} zeigt es nicht</span>`;
+  let h = `<section id="baum"><div class="baumkopf"><b>Fall ${f.nr}, ${f.titel}</b>${f.pflicht ? '' : '<span class="marke">Für Schnelle</span>'}<span class="fortschritt">${pips(f.nr)} ${hypZahl(f.nr)}/5</span>${legende}</div>`;
+  h += `<div class="baumflaeche" style="--hb:calc((100vw - 16px) * ${(m.h / m.w).toFixed(4)})">${baumSvg(f, mark)}</div></section>`;
+  h += '<section id="arbeit">';
+  if (sch === 'hyp') h += teilHyp(f, st);
+  else if (sch === 'gen') h += teilGen(f, st);
+  else if (sch === 'quadrat') h += teilQuadrat(f, st);
+  else h += teilSichern(f, st);
+  h += '</section>';
+  const scroll = $('#arbeit') ? $('#arbeit').scrollTop : 0;
+  $('#main').innerHTML = h;
+  if (S._halteScroll) $('#arbeit').scrollTop = scroll;
+  if (mark.anim && !mark.animStatisch) { const a0 = document.getElementById('animstart'); if (a0 && a0.beginElement) a0.beginElement(); ANIM.gespielt = mark.anim.key; }
+  if (S._zeige) {
+    const ziele = $('#arbeit').querySelectorAll('.fb, .tipp');
+    if (ziele.length) ziele[ziele.length - 1].scrollIntoView({ block: 'nearest' });
+  }
+  S._halteScroll = false; S._zeige = false;
+  const liste = schritte(f), i = liste.indexOf(sch);
+  let n = '<button class="btn klein" data-act="start">Übersicht</button><div class="schritte">';
+  liste.forEach((s, j) => {
+    const erreichbar = j <= i || liste.slice(0, j).every((x) => schrittFertig(f, st, x));
+    n += `<button class="${s === sch ? 'jetzt' : ''} ${schrittFertig(f, st, s) ? 'fertig' : ''}" data-act="schritt" data-s="${s}" ${erreichbar ? '' : 'disabled'}>${j + 1} ${SKURZ[s]}</button>`;
+  });
+  n += '</div>';
+  const weiterOk = schrittFertig(f, st, sch) && sch !== 'sichern';
+  n += `<button class="btn haupt" data-act="weiter" ${weiterOk ? '' : 'disabled'}>Weiter</button>`;
+  if (sch === 'sichern') n = n.replace('<button class="btn haupt" data-act="weiter" disabled>Weiter</button>', `<button class="btn haupt" data-act="start" ${st.gesichert ? '' : 'disabled'}>Zur Übersicht</button>`);
+  $('#nav').innerHTML = n;
+}
+
+function tippBlock(tipps, stufe) {
+  let h = '';
+  for (let i = 0; i < stufe; i++) h += `<div class="tipp"><b>Tipp ${i + 1}</b><br>${tipps[i]}</div>`;
+  return h;
+}
+function tippKnopf(stufe, act, max) {
+  if (stufe >= max) return '';
+  return `<button class="btn klein" data-act="${act}">${stufe ? 'Noch ein Tipp' : 'Tipp'}</button>`;
+}
+function fbBlock(fb) { return fb ? `<div class="fb ${fb.art}"><p>${fb.text}</p></div>` : ''; }
+
+function teilHyp(f, st) {
+  let l = '<div class="karte flach"><p class="auftrag"><b>Prüfe</b> jede Hypothese am Stammbaum und entscheide, ob sie widerlegt ist.</p><div class="hliste">';
+  HYP.forEach((h) => {
+    const a = st.hyp[h];
+    let unter = '';
+    if (a.ok) unter = a.wahl === 'w' ? `widerlegt durch ${a.zeuge.ids.length > 1 ? 'die Personen' : 'Person'} ${kurz(a.zeuge)}` : 'nicht widerlegt';
+    l += `<div class="hrow ${st.aktiv === h ? 'aktiv' : ''} ${a.ok ? 'geloest' : ''} ${S._frisch === h ? 'frisch' : ''}" data-act="hyp" data-h="${h}">`;
+    l += `<div class="hname">${HNAME[h]}${unter ? `<small>${unter}</small>` : ''}</div>${a.ok ? '<span class="stempelchen">geprüft</span>' : ''}<div class="segreihe">`;
+    l += `<button class="seg ${a.wahl === 'w' ? 'an' : ''}" data-act="wahl" data-h="${h}" data-w="w" ${a.ok ? 'disabled' : ''}>widerlegt</button>`;
+    l += `<button class="seg ${a.wahl === 'n' ? 'an' : ''}" data-act="wahl" data-h="${h}" data-w="n" ${a.ok ? 'disabled' : ''}>nicht widerlegt</button>`;
+    l += '</div></div>';
+  });
+  l += '</div></div>';
+  const h = st.aktiv, a = st.hyp[h];
+  let r = `<div class="karte"><h2>${HNAME[h]}</h2>`;
+  if (a.ok) r += fbBlock(a.fb);
+  else if (!a.wahl) r += '<p>Entscheide, ob der Stammbaum dieser Hypothese widerspricht. Tippe dazu oben „widerlegt“ oder „nicht widerlegt“ an.</p>';
+  else if (a.wahl === 'w') {
+    r += '<p>Tippe im Stammbaum die Personen an, an denen der Widerspruch sichtbar wird. Meist sind das ein Kind und seine Eltern oder ein Elternteil.</p>';
+    r += `<p class="klein">Angetippt: ${a.auswahl.length ? a.auswahl.slice().sort((x, y) => x - y).join(', ') : 'noch niemand'}</p>`;
+    r += `<div class="aktionen"><button class="btn haupt" data-act="hpruefen">Prüfen</button><button class="btn klein" data-act="hleeren" ${a.auswahl.length ? '' : 'disabled'}>Auswahl löschen</button>${tippKnopf(a.stufe, 'htipp', 3)}</div>`;
+  } else {
+    r += '<p>Prüfe alle Paare mit ihren Kindern. Findest du keinen Widerspruch, ist die Hypothese nicht widerlegt.</p>';
+    r += `<div class="aktionen"><button class="btn haupt" data-act="hpruefen">Prüfen</button>${tippKnopf(a.stufe, 'htipp', 3)}</div>`;
+  }
+  if (!a.ok) r += fbBlock(a.fb) + tippBlock(hypTipps(f, h), a.stufe);
+  r += animHinweis(animPlan(f, st, 'hyp'));
+  if (HYP.every((x) => st.hyp[x].ok)) {
+    r += `<div class="infokasten"><p>Nur die Hypothese „${HNAME[f.erbgang]}“ bleibt übrig. Damit gilt dieser Erbgang für den Stammbaum. Bleiben bei einem Stammbaum mehrere Hypothesen übrig, ist keine von ihnen bewiesen.</p></div>`;
+    r += '<div class="aktionen"><button class="btn haupt" data-act="weiter">Weiter zu den Genotypen</button></div>';
+  } else {
+    const offen = HYP.filter((x) => !st.hyp[x].ok).length;
+    r += `<p class="klein">Noch offen: ${offen} von 5 Hypothesen.</p>`;
+  }
+  return `<div class="spalten">${l}${r}</div></div>`;
+}
+
+function teilGen(f, st) {
+  let l = `<div class="karte"><p class="auftrag"><b>Gib</b> für die markierten Personen den Genotyp an. A steht für das dominante, a für das rezessive Allel. Lässt sich der Genotyp nicht eindeutig bestimmen, wähle „AA oder Aa“.</p>`;
+  f.auswahl.forEach((id) => {
+    const w = st.gen[id];
+    const kl = st.genOk ? 'richtig' : st.genFalsch.includes(id) ? 'falsch' : '';
+    l += `<div class="grow ${kl}"><span class="gname">Person ${id}</span><div class="segreihe">`;
+    GTS.forEach((g) => { l += `<button class="seg ${w === g ? 'an' : ''}" data-act="gt" data-id="${id}" data-g="${g}" ${st.genOk ? 'disabled' : ''}>${g}</button>`; });
+    l += '</div></div>';
+  });
+  l += '</div>';
+  let r = `<div class="karte"><p>Du gehst vom Erbgang „${HNAME[f.erbgang]}“ aus.</p>`;
+  if (st.genOk) {
+    r += fbBlock(st.genFb) + animHinweis(animPlan(f, st, 'gen'));
+    r += `<div class="aktionen"><button class="btn haupt" data-act="weiter">${f.wahrsch ? 'Weiter zum Kombinationsquadrat' : 'Weiter zum Sichern'}</button></div>`;
+  } else {
+    r += `<div class="aktionen"><button class="btn haupt" data-act="gpruefen">Prüfen</button>${tippKnopf(st.genStufe, 'gtipp', 3)}</div>`;
+    r += fbBlock(st.genFb) + tippBlock(genTipps(f, st), st.genStufe) + animHinweis(animPlan(f, st, 'gen'));
+  }
+  r += '</div>';
+  return `<div class="spalten">${l}${r}</div>`;
+}
+
+function teilQuadrat(f, st) {
+  const q = st.q, soll = quadratSoll(f), fa = st.qFalsch || {};
+  const id = f.wahrsch.person;
+  const zelle = (wert, act, i, kopf, falsch) => `<button class="qk ${kopf ? 'kopf' : ''} ${wert ? '' : 'leer'} ${falsch ? 'falsch' : ''}" data-act="${act}" data-i="${i}" ${st.qOk ? 'disabled' : ''}>${wert || 'antippen'}</button>`;
+  let l = `<div class="karte"><p class="auftrag">Zwei Personen mit dem Genotyp von Person ${id} (${soll.g}) bekommen Kinder. <b>Erstelle</b> das Kombinationsquadrat. Jedes weitere Antippen wechselt den Eintrag.</p>`;
+  l += '<div class="infokasten"><p>Bei der Meiose werden die homologen Chromosomen getrennt. Jede Keimzelle erhält von jedem Gen nur ein Allel.</p></div>';
+  l += '<div class="quadrat">';
+  l += '<div class="ecke">Keimzellen des Vaters oben, der Mutter links</div>';
+  l += zelle(q.km[0], 'qkm', 0, true, fa.km) + zelle(q.km[1], 'qkm', 1, true, fa.km);
+  for (let r = 0; r < 2; r++) {
+    l += zelle(q.kv[r], 'qkv', r, true, fa.kv);
+    for (let c = 0; c < 2; c++) l += zelle(q.f[r * 2 + c], 'qf', r * 2 + c, false, fa.f && fa.f.includes(r * 2 + c));
+  }
+  l += '</div></div>';
+  let r = `<div class="karte"><p class="auftrag"><b>Gib</b> die Wahrscheinlichkeiten für ein Kind an.</p>`;
+  [['AA', 'Genotyp AA'], ['Aa', 'Genotyp Aa'], ['aa', 'Genotyp aa'], ['mit', 'zeigt das Merkmal']].forEach(([k, name]) => {
+    r += `<div class="prow ${fa.p && fa.p.includes(k) ? 'falsch' : ''}"><span class="pname">${name}</span>`;
+    PROZ.forEach((p) => { r += `<button class="seg ${q.p[k] === p ? 'an' : ''}" data-act="qp" data-k="${k}" data-p="${p}" ${st.qOk ? 'disabled' : ''}>${p}${NB}%</button>`; });
+    r += '</div>';
+  });
+  if (st.qOk) {
+    r += fbBlock(st.qFb) + '<div class="aktionen"><button class="btn haupt" data-act="weiter">Weiter zum Sichern</button></div>';
+  } else {
+    r += `<div class="aktionen"><button class="btn haupt" data-act="qpruefen">Prüfen</button>${tippKnopf(st.qStufe, 'qtipp', 3)}</div>`;
+    r += fbBlock(st.qFb) + tippBlock(QTIPPS, st.qStufe);
+  }
+  r += '</div>';
+  return `<div class="spalten">${l}${r}</div>`;
+}
+
+function teilSichern(f, st) {
+  let t = '<table class="erg">';
+  t += `<tr><th>Fall</th><td>Fall ${f.nr}, ${f.titel}</td></tr>`;
+  t += `<tr><th>Erbgang</th><td>${HNAME[f.erbgang]}</td></tr>`;
+  HYP.filter((h) => st.hyp[h].wahl === 'w').forEach((h) => {
+    const z = st.hyp[h].zeuge;
+    t += `<tr><th>${HNAME[h]}</th><td>widerlegt durch ${z.ids.length > 1 ? 'die Personen' : 'Person'} ${kurz(z)}</td></tr>`;
+  });
+  t += `<tr><th>Genotypen</th><td>${f.auswahl.map((id) => `${id}: ${genotypVon(f, id)}`).join(', ')}</td></tr>`;
+  if (f.wahrsch) {
+    const q = quadratSoll(f);
+    t += `<tr><th>Wahrscheinlichkeit</th><td>Kinder von zwei Personen mit dem Genotyp von Person ${f.wahrsch.person} (${q.g}): ${q.p.mit}${NB}% mit Merkmal</td></tr>`;
+  }
+  t += '</table>';
+  let l = `<div class="karte"><h2>Ergebnis zu Fall ${f.nr}</h2>${t}</div>`;
+  let r = '<div class="karte">';
+  if (!st.gesichert) {
+    if (f.pflicht) {
+      r += `<p class="auftrag"><b>Übertrage</b> auf dein Sicherungsblatt in die Tabelle zu Fall ${f.nr}: ${D.uebertragen}${f.wahrsch ? '. Trage auch das Kombinationsquadrat und die Wahrscheinlichkeit ein' : ''}.</p>`;
+      if (f.nr === 3) r += '<p class="klein">Freiwillig: Unter dem Kombinationsquadrat steht auf dem Sicherungsblatt eine Aufgabe, in der du eine Begründung in ganzen Sätzen ausformulierst.</p>';
+      r += '<p class="klein">Die Begründung mit Genotypen formulierst du selbst in Stichworten. Die Rückmeldungen der App zu den Hypothesen helfen dir dabei.</p>';
+    } else {
+      r += `<p class="auftrag"><b>Übertrage</b> auf dein Sicherungsblatt in die Zeile zu Fall ${f.nr} (für Schnelle): Erbgang, Wahrscheinlichkeit und Buchstabe.</p>`;
+    }
+    r += '<p class="klein">Die App speichert nur auf diesem iPad.</p>';
+    r += '<div class="aktionen"><button class="btn haupt" data-act="gesichert">Ich habe das Ergebnis übertragen</button></div>';
+  } else {
+    r += `<p>Dein Buchstabe für Fall ${f.nr}</p><div class="grossbuchstabe">${f.buchstabe}</div>`;
+    r += '<p class="klein">Der Buchstabe steht oben im Lösungswort.</p>';
+    const naechster = D.faelle.find((x) => !gelöst(x.nr) && x.pflicht) || D.faelle.find((x) => !gelöst(x.nr));
+    r += '<div class="aktionen">';
+    if (naechster) r += `<button class="btn haupt" data-act="oeffnen" data-nr="${naechster.nr}">Weiter mit Fall ${naechster.nr}</button>`;
+    r += '<button class="btn" data-act="start">Zur Übersicht</button></div>';
+  }
+  r += '</div>';
+  return `<div class="spalten">${l}${r}</div>`;
+}
+
+/* ---------- Dialoge ---------- */
+function dialog(html) { $('#dlgbox').innerHTML = html; $('#dlg').hidden = false; }
+function zu() { $('#dlg').hidden = true; }
+function regeln() {
+  dialog(`<h2>Ausschlussregeln</h2>
+  <p>Ein Stammbaum kann eine Hypothese widerlegen. Bleibt nur eine Hypothese übrig, gilt dieser Erbgang für den Stammbaum. Bleiben mehrere übrig, ist keine von ihnen bewiesen.</p>
+  <table class="regeln"><tr><th>Hypothese</th><th>Widerlegt, wenn im Stammbaum</th></tr>
+  <tr><td>autosomal-dominant</td><td>beide Eltern das Merkmal nicht zeigen und ein Kind es zeigt.</td></tr>
+  <tr><td>autosomal-rezessiv</td><td>beide Eltern das Merkmal zeigen und ein Kind es nicht zeigt.</td></tr>
+  <tr><td>X-chromosomal-dominant</td><td>beide Eltern das Merkmal nicht zeigen und ein Kind es zeigt, ein Vater mit Merkmal eine Tochter ohne Merkmal hat oder ein Sohn mit Merkmal eine Mutter ohne Merkmal hat.</td></tr>
+  <tr><td>X-chromosomal-rezessiv</td><td>beide Eltern das Merkmal zeigen und ein Kind es nicht zeigt, eine Mutter mit Merkmal einen Sohn ohne Merkmal hat oder eine Tochter mit Merkmal einen Vater ohne Merkmal hat.</td></tr>
+  <tr><td>Y-chromosomal</td><td>eine Frau das Merkmal zeigt oder sich ein Vater und sein Sohn im Merkmal unterscheiden.</td></tr></table>
+  <div class="aktionen"><button class="btn haupt" data-act="zu">Schließen</button></div>`);
+}
+function hatFortschritt() { return Object.keys(S.faelle).length > 0; }
+function sitzungsfrage() {
+  dialog(`<h2>Gespeicherter Stand</h2><p>Auf diesem iPad ist schon ein Stand der Fallakten gespeichert. Arbeitest du daran weiter, wähle „Das ist meine Sitzung“. Sonst starte eine neue Sitzung.</p>
+  <div class="aktionen"><button class="btn haupt" data-act="meine">Das ist meine Sitzung</button><button class="btn" data-act="neu">Neue Sitzung starten</button></div>`);
+}
+
+/* ---------- Aktionen ---------- */
+function nach(nr) { S.ansicht = { art: 'fall', nr }; }
+function aktion(el) {
+  const act = el.dataset.act;
+  const nr = S.ansicht.nr, f = nr ? fall(nr) : null, st = nr ? fs(nr) : null;
+  switch (act) {
+    case 'regeln': regeln(); return;
+    case 'zu': zu(); return;
+    case 'meine': try { sessionStorage.setItem('fa-weiter', '1'); } catch (e) {} zu(); return;
+    case 'neu': loeschen(); try { sessionStorage.setItem('fa-weiter', '1'); } catch (e) {} zu(); break;
+    case 'beenden':
+      dialog(`<h2>Sitzung beenden</h2><p>Dein Stand auf diesem iPad wird gelöscht. Übertrage vorher alle Ergebnisse auf Papier.</p>
+      <div class="aktionen"><button class="btn" data-act="zu">Abbrechen</button><button class="btn haupt" data-act="beendenJa">Sitzung beenden</button></div>`); return;
+    case 'beendenJa':
+      loeschen();
+      dialog('<h2>Sitzung beendet</h2><p>Der Stand ist gelöscht. Das iPad ist bereit für die nächste Person.</p><div class="aktionen"><button class="btn haupt" data-act="zu">Schließen</button></div>');
+      break;
+    case 'start': S.ansicht = { art: 'start' }; break;
+    case 'oeffnen': nach(Number(el.dataset.nr)); break;
+    case 'schritt': if (!el.disabled) st.schritt = el.dataset.s; break;
+    case 'weiter': {
+      if (!schrittFertig(f, st, st.schritt)) return;
+      const l = schritte(f); st.schritt = l[Math.min(l.indexOf(st.schritt) + 1, l.length - 1)]; break;
+    }
+    case 'hyp': st.aktiv = el.dataset.h; S._halteScroll = true; break;
+    case 'wahl': {
+      const h = el.dataset.h, a = st.hyp[h]; st.aktiv = h;
+      if (!a.ok) { a.wahl = el.dataset.w; a.fb = null; }
+      S._halteScroll = true; break;
+    }
+    case 'person': {
+      if (st.schritt !== 'hyp') return;
+      const a = st.hyp[st.aktiv], id = Number(el.dataset.id);
+      if (a.ok) return;
+      if (a.wahl !== 'w') { a.fb = { art: 'info', text: 'Wähle zuerst „widerlegt“, wenn du eine Person mit Widerspruch antippen willst.' }; S._halteScroll = true; break; }
+      a.auswahl = a.auswahl.includes(id) ? a.auswahl.filter((x) => x !== id) : a.auswahl.concat(id);
+      a.fb = null; S._halteScroll = true; break;
+    }
+    case 'hleeren': st.hyp[st.aktiv].auswahl = []; st.hyp[st.aktiv].fb = null; S._halteScroll = true; break;
+    case 'htipp': { const a = st.hyp[st.aktiv]; a.stufe = Math.min(3, a.stufe + 1); S._halteScroll = true; S._zeige = true; break; }
+    case 'hpruefen': { const war = st.hyp[st.aktiv].ok; hypPruefen(f, st); if (!war && st.hyp[st.aktiv].ok) S._frisch = st.aktiv; S._halteScroll = true; S._zeige = true; break; }
+    case 'gt': if (!st.genOk) { st.gen[el.dataset.id] = el.dataset.g; st.genFb = null; } S._halteScroll = true; break;
+    case 'animneu': ANIM.gespielt = null; S._halteScroll = true; break;
+    case 'gtipp': st.genStufe = Math.min(3, st.genStufe + 1); S._halteScroll = true; S._zeige = true; break;
+    case 'gpruefen': genPruefen(f, st); S._halteScroll = true; S._zeige = true; break;
+    case 'qkm': case 'qkv': {
+      const arr = act === 'qkm' ? st.q.km : st.q.kv, i = Number(el.dataset.i);
+      arr[i] = { '': 'A', A: 'a', a: 'A' }[arr[i]]; st.qFb = null; S._halteScroll = true; break;
+    }
+    case 'qf': { const i = Number(el.dataset.i); st.q.f[i] = { '': 'AA', AA: 'Aa', Aa: 'aa', aa: 'AA' }[st.q.f[i]]; st.qFb = null; S._halteScroll = true; break; }
+    case 'qp': st.q.p[el.dataset.k] = Number(el.dataset.p); st.qFb = null; S._halteScroll = true; break;
+    case 'qtipp': st.qStufe = Math.min(3, st.qStufe + 1); S._halteScroll = true; S._zeige = true; break;
+    case 'qpruefen': quadratPruefen(f, st); S._halteScroll = true; S._zeige = true; break;
+    case 'gesichert': { const vorher = anzahlGeloest(); st.gesichert = true; if (anzahlGeloest() > vorher) S._rangNeu = anzahlGeloest(); break; }
+    default: return;
+  }
+  render();
+}
+function hypPruefen(f, st) {
+  const h = st.aktiv, a = st.hyp[h], soll = f.hyp[h].widerlegt;
+  const fehler = () => { a.stufe = Math.min(3, a.stufe + 1); };
+  if (!a.wahl) { a.fb = { art: 'info', text: 'Wähle zuerst „widerlegt“ oder „nicht widerlegt“.' }; return; }
+  if (a.wahl === 'n') {
+    if (!soll) { a.ok = true; a.fb = { art: 'gut', text: `Richtig. Kein Paar und keine Person im Stammbaum widerspricht der Hypothese „${HNAME[h]}“. Sie ist nicht widerlegt.` }; }
+    else { a.fb = { art: 'noch', text: 'Das stimmt noch nicht. Im Stammbaum gibt es eine Stelle, die dieser Hypothese widerspricht. Suche sie mit Hilfe des Tipps.' }; fehler(); }
+    return;
+  }
+  if (!soll) {
+    a.fb = { art: 'noch', text: 'Das stimmt noch nicht. Im Stammbaum findest du keine Stelle, die dieser Hypothese widerspricht. Prüfe deine Auswahl mit Hilfe des Tipps.' }; fehler(); return;
+  }
+  const r = pruefeAuswahl(f, h, a.auswahl);
+  if (r.art === 'leer') { a.fb = { art: 'info', text: 'Tippe im Stammbaum mindestens eine Person an.' }; return; }
+  if (r.art === 'ok') { a.ok = true; a.zeuge = r.z; a.fb = { art: 'gut', text: 'Richtig. ' + beschreibe(f, r.z) + (r.mehrere ? ' Du hast mehrere Widersprüche angetippt, einer hätte genügt.' : '') }; return; }
+  if (r.art === 'ohneKind') { a.fb = { art: 'noch', text: 'Du bist auf der richtigen Spur. Tippe auch das Kind an, an dem der Widerspruch sichtbar wird.' }; return; }
+  if (r.art === 'zuviel') { a.fb = { art: 'noch', text: 'In deiner Auswahl steckt ein Widerspruch, du hast aber auch Personen angetippt, die zu keinem Widerspruch gehören. Ein Widerspruch genügt: Tippe ein Kind und seine Eltern oder den einen Elternteil an, bei Y-chromosomal eine einzelne Frau mit Merkmal.' }; return; }
+  a.fb = { art: 'noch', text: 'An diesen Personen zeigt sich kein Widerspruch zur Hypothese. Lies den Tipp und prüfe eine andere Stelle.' }; fehler();
+}
+function genPruefen(f, st) {
+  if (f.auswahl.some((id) => !st.gen[id])) { st.genFb = { art: 'info', text: 'Wähle für jede markierte Person einen Genotyp.' }; return; }
+  st.genFalsch = f.auswahl.filter((id) => st.gen[id] !== genotypVon(f, id));
+  if (!st.genFalsch.length) { st.genOk = true; st.genFb = { art: 'gut', text: 'Richtig. Alle vier Genotypen stimmen.' }; return; }
+  const n = st.genFalsch.length;
+  st.genFb = { art: 'noch', text: `${n === 1 ? 'Ein Genotyp stimmt' : n + ' Genotypen stimmen'} noch nicht. Die Zeile${n === 1 ? ' ist' : 'n sind'} markiert.` };
+  st.genStufe = Math.min(3, st.genStufe + 1);
+}
+function quadratPruefen(f, st) {
+  const q = st.q, soll = quadratSoll(f), g = soll.g.split('');
+  const fa = {};
+  const gleich = (x) => x.slice().sort().join('') === g.slice().sort().join('');
+  if (!q.km.every(Boolean) || !q.kv.every(Boolean) || !q.f.every(Boolean) || ['AA', 'Aa', 'aa', 'mit'].some((k) => q.p[k] === undefined)) {
+    st.qFb = { art: 'info', text: 'Fülle alle Felder des Quadrats aus und wähle in jeder Zeile einen Prozentwert.' }; st.qFalsch = {}; return;
+  }
+  if (!gleich(q.km)) fa.km = true;
+  if (!gleich(q.kv)) fa.kv = true;
+  if (!fa.km && !fa.kv) {
+    const ff = [];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) if (q.f[r * 2 + c] !== sortiere(q.kv[r], q.km[c])) ff.push(r * 2 + c);
+    if (ff.length) fa.f = ff;
+  }
+  const pf = ['AA', 'Aa', 'aa', 'mit'].filter((k) => q.p[k] !== soll.p[k]);
+  if (pf.length) fa.p = pf;
+  st.qFalsch = fa;
+  if (!fa.km && !fa.kv && !fa.f && !fa.p) {
+    st.qOk = true;
+    const rein = soll.g[0] === soll.g[1];
+    st.qFb = { art: 'gut', text: rein
+      ? `Richtig. Ein Kind zeigt das Merkmal mit einer Wahrscheinlichkeit von ${soll.p.mit}${NB}%, denn beide Eltern bilden nur Keimzellen mit ${soll.g[0]}.`
+      : `Richtig. Ein Kind zeigt das Merkmal mit einer Wahrscheinlichkeit von ${soll.p.mit}${NB}%. Das gilt für jedes Kind neu, auch wenn das Paar schon Kinder hat.` };
+    return;
+  }
+  let t;
+  if (fa.km || fa.kv) t = `Die Keimzellen passen noch nicht zum Genotyp ${soll.g}. Jede Keimzelle erhält eines der beiden Allele.`;
+  else if (fa.f) t = 'Die markierten Felder passen noch nicht zu den Keimzellen in ihrer Zeile und Spalte.';
+  else t = 'Das Quadrat stimmt. Die markierten Prozentwerte passen noch nicht dazu.';
+  st.qFb = { art: 'noch', text: t };
+  st.qStufe = Math.min(3, st.qStufe + 1);
+}
+
+function render() {
+  renderWort();
+  renderRang();
+  if (S.ansicht.art === 'fall' && fall(S.ansicht.nr)) viewFall(); else { S.ansicht = { art: 'start' }; viewStart(); }
+  const neu = S._rangNeu; S._frisch = null; S._rangNeu = null;
+  sichern();
+  if (neu) zeigeToast(neu);
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  if (el.dataset.act === 'hyp' && e.target.closest('button')) return;
+  aktion(el);
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[data-act]')) { e.preventDefault(); aktion(e.target); }
+});
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+$('#untertitel').textContent = D.untertitel;
+if (location.hash === '#neu') { loeschen(); try { sessionStorage.setItem('fa-weiter', '1'); } catch (e) {} history.replaceState(null, '', location.pathname); }
+render();
+let weiter = null; try { weiter = sessionStorage.getItem('fa-weiter'); } catch (e) {}
+if (hatFortschritt() && !weiter) sitzungsfrage();
+</script>
+</body>
+</html>
